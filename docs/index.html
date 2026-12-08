@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Shop Machine Preventive-Maintenance Scheduler · Open MSME</title>
+<meta name="description" content="A free, single-binary preventive-maintenance scheduler for small factories: machine register, PM plans by calendar days or running hours, checklists, due alerts, breakdown log and per-machine MTBF and MTTR. Runs on your own computer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Machine PM Scheduler <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India and the Philippines</p>
+    <h1>Preventive maintenance for the machines on a small shop floor</h1>
+    <p class="lede">The PM chart on the wall gets ignored, a machine fails mid-job, and the ISO auditor asks for a maintenance history nobody kept. This keeps a register of every machine, schedules its PM by calendar days or running hours, takes the checklist when the work is done, logs every breakdown, and works out each machine's MTBF and MTTR from what was logged.</p>
+    <div class="who">
+      <span class="pill">Lathes, VMCs, compressors, presses, gauges</span>
+      <span class="pill reg">ISO 9001:2015 7.1.3 · 7.1.5 · 7.5</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>A machine register.</strong> Every lathe, VMC, compressor, press and measuring instrument, with its asset number, make, model, serial number, location and install date. Mark the machines whose breakdown stops the shop as critical; they sort first on the board. Retire a machine and it leaves the board but its history stays.</p>
+    <p><strong>PM plans by calendar or by running hours.</strong> "Every 7 days", "every 500 spindle hours", or both — whichever comes first. Each plan carries its own checklist. The next due point counts from when the PM was actually done, not from when it was meant to be.</p>
+    <p><strong>A due board.</strong> Every plan, worst first: overdue, due soon, missing a meter reading, then on schedule; critical machines first within each. A machine that is down right now is highlighted.</p>
+    <p><strong>Hour meters that do not go stale.</strong> Log a reading whenever someone looks at the meter. Between readings the tool carries the meter forward at the machine's recent running rate (the last 90 days of readings), marks it <em>estimated</em>, and projects the date an hours PM will fall due. A reading nobody took cannot hide an overdue service.</p>
+    <p><strong>Checklists that are answered, not ticked.</strong> Recording a PM means answering every line OK, fault, or not applicable, and a fault needs a note of what was found. Who did it, when, the meter reading and the time taken are recorded with it, and the record is marked on time or late against the due point it was measured against.</p>
+    <p><strong>A breakdown log</strong> with when it failed, when it was back in production, the symptom, the root cause and the action taken. A machine with an open breakdown shows as down.</p>
+    <p><strong>MTBF, MTTR and availability per machine</strong> over any period, worst actors first, with PM on-time compliance beside them.</p>
+    <p><strong>A machine history card</strong> — every PM, calibration and breakdown for one machine, printable and downloadable as CSV — which is the evidence an auditor asks to see.</p>
+
+    <h2>Worked example</h2>
+    <p>VMC-01 has a 1000-spindle-hour service, also due every 180 days, counted from 1 September at a meter reading of 4,200 h. Its meter read 4,810 h on 1 November. Nobody has read it since. On 8 December:</p>
+    <pre>run rate        (4,810 − 4,200) h ÷ 61 days     = 10.0 h a day
+meter, est.     4,810 + 10.0 × 37 days          = 5,180 h
+due at          4,200 + 1,000                   = 5,200 h      → 20 h left
+due by date     1 Sep + 180 days                = 28 Feb
+projected       8 Dec + ⌈20 ÷ 10⌉ days         = 10 Dec       → DUE SOON (hours win)</pre>
+    <p>The wall chart said February. The machine says Thursday.</p>
+    <p>A CNC lathe planned to run 10 hours a day had two breakdowns in a 30-day period — 4 hours and 2 hours to get it back — and was still down for the first 2 hours of the period from a failure the night before:</p>
+    <pre>running hours   30 days × 10 h − 8 h down       = 292 h        (scheduled basis)
+MTBF            292 h ÷ 2 failures              = 146 h
+MTTR            (4 + 2) h ÷ 2 repairs           = 3.0 h
+availability    146 ÷ (146 + 3)                 = 98.0 %</pre>
+    <p>The failure that started before the period counts toward downtime inside it, but not as a failure in it. When there are hour-meter readings on or before the first day and on or after the last, the tool uses the real running hours from the meter instead of the planned hours a day, and says which basis it used.</p>
+
+    <h2>The rules it implements</h2>
+    <p>No law sets a PM interval for a lathe. What this tool supports is the evidence a quality management system asks for. The clause numbers below are from <strong>ISO 9001:2015</strong>; your certification body decides what evidence is enough.</p>
+    <ul>
+      <li><strong>7.1.3 Infrastructure</strong> — the organisation determines, provides and maintains the infrastructure, including equipment, needed for its processes. The machine register, PM plans and completed-PM records are the evidence that the machines are maintained.</li>
+      <li><strong>7.1.5 Monitoring and measuring resources</strong> — measuring equipment is fit for purpose, and where traceability is required it is calibrated or verified at specified intervals against standards traceable to national or international standards, identified with its status, and records are retained. Mark a plan as a calibration and recording it requires the certificate reference. (Catalogues often cite 7.1.5 for maintenance in general; strictly, machine maintenance sits under 7.1.3 and 7.1.5 covers gauges and instruments. The tool covers both.)</li>
+      <li><strong>7.5 Documented information</strong> — records are retained and protected. Each PM record keeps its own copy of the plan title and due point, so editing or deleting a plan never rewrites history; a machine with records cannot be deleted, only retired.</li>
+    </ul>
+    <p>Statutory inspections — pressure vessels, air receivers, lifting gear — are set by your state's factory rules in India or by DOLE occupational safety and health standards in the Philippines, and the intervals and examiners differ. This tool ships <strong>no statutory interval</strong>: add each inspection as a calendar plan with the interval your inspector or the current rules give you, and check current rules.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/shop-machine-preventive-maintenance
+cd shop-machine-preventive-maintenance
+go build -o shop-machine-preventive-maintenance .
+./shop-machine-preventive-maintenance
+
+# choose a different port or data file
+./shop-machine-preventive-maintenance -addr 127.0.0.1:8137 -data ~/pm.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <ol class="steps">
+      <li>Add your machines under <strong>Machines &amp; meters</strong>, and log a meter reading for any machine with an hour meter.</li>
+      <li>Give each a plan under <strong>PM plans</strong>. Templates for lathes, VMCs, compressors, presses and gauges fill in a starting checklist; take the interval from the machine maker's manual.</li>
+      <li>Open the <strong>Due board</strong> each morning. Press <em>Record done</em> when a PM is finished and answer its checklist.</li>
+      <li>Log every breakdown as it happens and close it out when the machine is back in production.</li>
+      <li>Before an audit, print each machine's <strong>History card</strong> or download it as CSV.</li>
+    </ol>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. It is written with owner-only permissions and atomically — to a temporary file, then renamed into place — so an interrupted save cannot corrupt what you had. Back it up by copying that one file. The tool makes <strong>no outbound network call of any kind</strong>: no account, no telemetry, no update check, no third-party script or font.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Calendar or hours</h3><p>Days, running hours, or both — whichever comes first — counted from the last time it was actually done.</p></div>
+      <div class="feat"><h3>Meter estimates</h3><p>Stale readings are carried forward at the recent run rate and labelled, and an hours PM gets a projected due date.</p></div>
+      <div class="feat"><h3>Answered checklists</h3><p>Every line OK, fault or n/a; a fault needs a note. Who, when, meter and time taken recorded with it.</p></div>
+      <div class="feat"><h3>On time or late</h3><p>Each record is judged against the due date or due meter reading it was measured against, and PM compliance is reported per machine.</p></div>
+      <div class="feat"><h3>Breakdown log</h3><p>Failed at, back in production at, symptom, cause, action. One open breakdown per machine; down machines are highlighted.</p></div>
+      <div class="feat"><h3>MTBF, MTTR, availability</h3><p>Per machine and for the shop, over any period, from meter running hours or planned hours, with the basis shown.</p></div>
+      <div class="feat"><h3>Calibration records</h3><p>Measuring instruments on the same register; recording a calibration requires the certificate reference.</p></div>
+      <div class="feat"><h3>History card</h3><p>Every PM, calibration and breakdown per machine, printable, and as CSV with spreadsheet-formula injection neutralised.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>Scope.</strong> This is a planning and record-keeping aid. It does not decide your PM intervals — the template intervals are placeholders and the machine maker's manual wins. It does not track spare parts stock, purchase orders, labour cost or repair cost, and it does not raise work orders for a team. It knows only what was typed in. It is not a certification and does not make a shop ISO 9001 compliant on its own.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a> · <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/shop-machine-preventive-maintenance">Source</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

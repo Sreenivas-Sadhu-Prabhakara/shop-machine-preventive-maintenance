@@ -1,0 +1,15 @@
+# the built binary
+/shop-machine-preventive-maintenance
+/shop-machine-preventive-maintenance.exe
+
+# the shop's maintenance register — never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

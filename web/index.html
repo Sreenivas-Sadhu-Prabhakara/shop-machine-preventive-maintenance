@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Shop Machine Preventive-Maintenance Scheduler · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Machine PM Scheduler <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India and the Philippines</p>
+    <h1 id="shop-title">Preventive maintenance for the machines on your shop floor</h1>
+    <p class="lede">Register every lathe, VMC, compressor and press. Give each a PM plan by calendar days or running hours, tick its checklist when it is done, log every breakdown, and see what is overdue today and each machine's MTBF and MTTR.</p>
+    <div class="who">
+      <span class="pill">Lathes, VMCs, compressors, presses, gauges</span>
+      <span class="pill reg">ISO 9001:2015 7.1.3 · 7.1.5 · 7.5 evidence</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Due board</button>
+    <button type="button" data-tab="machines" aria-pressed="false">Machines &amp; meters</button>
+    <button type="button" data-tab="plans" aria-pressed="false">PM plans</button>
+    <button type="button" data-tab="done" aria-pressed="false">Record a PM</button>
+    <button type="button" data-tab="breakdowns" aria-pressed="false">Breakdowns</button>
+    <button type="button" data-tab="reliability" aria-pressed="false">MTBF &amp; MTTR</button>
+    <button type="button" data-tab="history" aria-pressed="false">History card</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── due board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>What is due, worst first</h2>
+    <div class="field narrow">
+      <label for="asof">As of <span class="hint">today, or look ahead to plan next week</span></label>
+      <input type="date" id="asof">
+    </div>
+    <div class="counts" id="board-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr><th>Status</th><th>Machine</th><th>PM</th><th>Last done</th><th>Next due</th><th>Why</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>No PM plans yet. Add your machines under <strong>Machines &amp; meters</strong>, then give each a plan under <strong>PM plans</strong>.</p>
+    <p class="note">A calendar PM is due on its due date and overdue the day after. An hours PM is overdue once the meter passes its due reading. Between readings, the meter is carried forward at the machine's recent running rate and marked <em>est.</em>, so a reading nobody took cannot hide an overdue PM — log a fresh reading to replace the estimate.</p>
+  </section>
+
+  <!-- ───────── machines ───────── -->
+  <section class="card panel" id="panel-machines" hidden>
+    <h2>Machine register</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="asset-table">
+        <thead><tr><th>Tag</th><th>Machine</th><th>Kind</th><th>Location</th><th class="num">Meter (h)</th><th>Read on</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="asset-empty" hidden>No machines yet. Add the first one below.</p>
+
+    <h3 class="sub" id="asset-form-title">Add a machine</h3>
+    <form id="asset-form" autocomplete="off">
+      <input type="hidden" id="a-id">
+      <div class="row3">
+        <div class="field"><label for="a-tag">Asset number <span class="hint">e.g. VMC-02</span></label><input type="text" id="a-tag" required maxlength="40"></div>
+        <div class="field"><label for="a-name">Name</label><input type="text" id="a-name" maxlength="120"></div>
+        <div class="field"><label for="a-kind">Kind</label><select id="a-kind"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="a-make">Make</label><input type="text" id="a-make" maxlength="80"></div>
+        <div class="field"><label for="a-model">Model</label><input type="text" id="a-model" maxlength="80"></div>
+        <div class="field"><label for="a-serial">Serial no.</label><input type="text" id="a-serial" maxlength="80"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="a-location">Location</label><input type="text" id="a-location" maxlength="80"></div>
+        <div class="field"><label for="a-installed">Installed on</label><input type="date" id="a-installed"></div>
+        <div class="field"><label for="a-hpd">Planned hours a day <span class="hint">blank = shop default</span></label><input type="number" id="a-hpd" min="0" max="24" step="0.5"></div>
+      </div>
+      <div class="field"><label for="a-notes">Notes</label><input type="text" id="a-notes" maxlength="300"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="a-critical"> Critical — a breakdown stops the shop or a key job</label>
+        <label><input type="checkbox" id="a-retired"> Retired — off the due board, history kept</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save machine</button>
+        <button class="btn ghost" type="button" id="a-reset">Clear form</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Log an hour-meter reading</h3>
+    <p class="hint">Spindle hours, running hours, or the hour meter on the compressor. Readings drive hours-based PMs and give MTBF from real running time. Take one on the first of each month at least.</p>
+    <form id="reading-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="r-asset">Machine</label><select id="r-asset" required></select></div>
+        <div class="field"><label for="r-on">Read on</label><input type="date" id="r-on" required></div>
+        <div class="field"><label for="r-hours">Meter (hours)</label><input type="number" id="r-hours" min="0" step="0.1" required></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Log reading</button></div>
+    </form>
+    <div id="readings"></div>
+  </section>
+
+  <!-- ───────── plans ───────── -->
+  <section class="card panel" id="panel-plans" hidden>
+    <h2>PM plans</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="plan-table">
+        <thead><tr><th>Machine</th><th>PM</th><th>Every</th><th class="num">Checks</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="plan-empty" hidden>No plans yet.</p>
+
+    <h3 class="sub" id="plan-form-title">Add a plan</h3>
+    <form id="plan-form" autocomplete="off">
+      <input type="hidden" id="p-id">
+      <div class="row2">
+        <div class="field"><label for="p-asset">Machine</label><select id="p-asset" required></select></div>
+        <div class="field"><label for="p-template">Start from a template <span class="hint">checklist only; set your own interval</span></label><select id="p-template"></select></div>
+      </div>
+      <div class="field"><label for="p-title">Title</label><input type="text" id="p-title" required maxlength="120"></div>
+      <div class="row2">
+        <div class="field"><label for="p-days">Every … days <span class="hint">blank for none</span></label><input type="number" id="p-days" min="0" step="1"></div>
+        <div class="field"><label for="p-hours">Every … running hours <span class="hint">blank for none</span></label><input type="number" id="p-hours" min="0" step="1"></div>
+      </div>
+      <p class="hint">Set both and the PM falls due at whichever comes first. Take the interval from the machine maker's manual; template intervals are placeholders.</p>
+      <div class="row2">
+        <div class="field"><label for="p-start">Count from <span class="hint">until first done</span></label><input type="date" id="p-start"></div>
+        <div class="field"><label for="p-starth">Meter at that date <span class="hint">blank = the reading on file</span></label><input type="number" id="p-starth" min="0" step="0.1"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="p-leadd">Due-soon window, days <span class="hint">blank = shop default</span></label><input type="number" id="p-leadd" min="0" step="1"></div>
+        <div class="field"><label for="p-leadh">Due-soon window, hours <span class="hint">blank = shop default</span></label><input type="number" id="p-leadh" min="0" step="1"></div>
+      </div>
+      <div class="field"><label for="p-checklist">Checklist <span class="hint">one check per line</span></label><textarea id="p-checklist" rows="6"></textarea></div>
+      <div class="checks"><label><input type="checkbox" id="p-cal"> Calibration of a measuring instrument — a certificate reference is required when it is recorded</label></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save plan</button>
+        <button class="btn ghost" type="button" id="p-reset">Clear form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── record a PM ───────── -->
+  <section class="card panel" id="panel-done" hidden>
+    <h2>Record a completed PM</h2>
+    <form id="done-form" autocomplete="off">
+      <div class="field"><label for="d-plan">Which PM</label><select id="d-plan" required></select></div>
+      <div id="d-due" class="hint"></div>
+      <div class="row3">
+        <div class="field"><label for="d-on">Done on</label><input type="date" id="d-on" required></div>
+        <div class="field"><label for="d-by">Done by</label><input type="text" id="d-by" required maxlength="80"></div>
+        <div class="field"><label for="d-min">Time taken (minutes)</label><input type="number" id="d-min" min="0" step="5"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="d-meter">Meter reading now <span class="hint">needed for an hours PM</span></label><input type="number" id="d-meter" min="0" step="0.1"></div>
+        <div class="field" id="d-cert-field"><label for="d-cert">Calibration certificate no. or where it is filed</label><input type="text" id="d-cert" maxlength="120"></div>
+      </div>
+      <h3 class="sub">Checklist</h3>
+      <p class="hint">Answer every line. A fault needs a note of what was found.</p>
+      <div id="d-items"></div>
+      <div class="field"><label for="d-notes">Notes, parts used</label><input type="text" id="d-notes" maxlength="500"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save PM record</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── breakdowns ───────── -->
+  <section class="card panel" id="panel-breakdowns" hidden>
+    <h2>Breakdowns</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="bd-table">
+        <thead><tr><th>Machine</th><th>Failed</th><th>Restored</th><th class="num">Hours down</th><th>Symptom / cause / action</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="bd-empty" hidden>No breakdowns logged.</p>
+
+    <h3 class="sub" id="bd-form-title">Log a breakdown</h3>
+    <form id="bd-form" autocomplete="off">
+      <input type="hidden" id="b-id">
+      <div class="row3">
+        <div class="field"><label for="b-asset">Machine</label><select id="b-asset" required></select></div>
+        <div class="field"><label for="b-failed">Failed at</label><input type="datetime-local" id="b-failed" required></div>
+        <div class="field"><label for="b-restored">Back in production at <span class="hint">blank while down</span></label><input type="datetime-local" id="b-restored"></div>
+      </div>
+      <div class="field"><label for="b-symptom">What happened</label><input type="text" id="b-symptom" required maxlength="200"></div>
+      <div class="row2">
+        <div class="field"><label for="b-cause">Root cause</label><input type="text" id="b-cause" maxlength="200"></div>
+        <div class="field"><label for="b-action">Action taken</label><input type="text" id="b-action" maxlength="200"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-by">Repaired by</label><input type="text" id="b-by" maxlength="80"></div>
+        <div class="field"><label for="b-meter">Meter at failure <span class="hint">optional</span></label><input type="number" id="b-meter" min="0" step="0.1"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save breakdown</button>
+        <button class="btn ghost" type="button" id="b-reset">Clear form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── reliability ───────── -->
+  <section class="card panel" id="panel-reliability" hidden>
+    <h2>MTBF and MTTR per machine</h2>
+    <div class="row2">
+      <div class="field"><label for="rel-from">From</label><input type="date" id="rel-from"></div>
+      <div class="field"><label for="rel-to">To</label><input type="date" id="rel-to"></div>
+    </div>
+    <div class="counts" id="rel-shop"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="rel-table">
+        <thead><tr><th>Machine</th><th class="num">Failures</th><th class="num">Hours run</th><th class="num">Down (h)</th><th class="num">MTBF (h)</th><th class="num">MTTR (h)</th><th class="num">Avail.</th><th class="num">PM on time</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note"><strong>MTBF</strong> = running hours ÷ failures that started in the period. <strong>MTTR</strong> = hours from failure to back-in-production ÷ repairs completed. <strong>Availability</strong> = MTBF ÷ (MTBF + MTTR). Running hours come from the hour meter (<em>meter</em>) when there is a reading on or before the first day and on or after the last; otherwise from planned hours a day less downtime (<em>sched.</em>), which is an approximation. No failures in the period means there is nothing to divide by, so no MTBF is shown. <strong>PM on time</strong> counts PMs done by their due date or due meter reading.</p>
+  </section>
+
+  <!-- ───────── history ───────── -->
+  <section class="card panel" id="panel-history" hidden>
+    <h2>Machine history card</h2>
+    <div class="field narrow"><label for="h-asset">Machine</label><select id="h-asset"></select></div>
+    <div id="h-head" class="histhead"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="h-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Machine</th><th>Work</th><th>Details</th><th class="num">Meter</th><th>By</th><th class="num">Hours</th><th>Outcome</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="h-empty" hidden>Nothing recorded yet.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="h-csv" href="api/history.csv">Download as CSV</a>
+      <button class="btn ghost" type="button" id="h-print">Print</button>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="field"><label for="s-shop">Shop name <span class="hint">printed on the history card</span></label><input type="text" id="s-shop" maxlength="120"></div>
+      <div class="row3">
+        <div class="field"><label for="s-leadd">Due-soon window, days</label><input type="number" id="s-leadd" min="1" max="365" step="1"></div>
+        <div class="field"><label for="s-leadh">Due-soon window, running hours</label><input type="number" id="s-leadh" min="1" step="1"></div>
+        <div class="field"><label for="s-hpd">Planned running hours a day</label><input type="number" id="s-hpd" min="0.5" max="24" step="0.5"></div>
+      </div>
+      <p class="hint">These defaults — 7 days, 50 hours, 8 hours a day — are this tool's own conventions, not a rule from any standard. Planned hours a day is only used for MTBF when no meter readings cover the period.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+    <h3 class="sub">Your data</h3>
+    <p class="hint">Everything is in one JSON file on this computer: <code id="s-file"></code>. Back it up by copying that file. Nothing is sent anywhere.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/assets.csv">Download asset register (CSV)</a>
+      <a class="btn ghost" href="api/history.csv">Download full maintenance history (CSV)</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Planning aid, not a certification. Your auditor decides what evidence is enough.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
